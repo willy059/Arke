@@ -432,7 +432,8 @@ pub fn supports_mica() -> bool {
 
 /// UI language: `ARKE_LANG` wins, otherwise the user locale. Traditional Chinese locales
 /// (TW, HK, MO, Hant) map to zh-TW, other Chinese ones (CN, SG, Hans, plain zh) to zh-CN,
-/// Japanese, German, Spanish and Portuguese ones to ja, de, es and pt-BR, everything else to
+/// Japanese, German, Spanish, Portuguese and French ones to ja, de, es, pt-BR and fr, everything
+/// else to
 /// English.
 pub fn ui_locale() -> String {
     if let Ok(lang) = std::env::var("ARKE_LANG") {
@@ -441,7 +442,7 @@ pub fn ui_locale() -> String {
     system_locale().to_owned()
 }
 
-/// UI language Windows itself is set to (`zh-TW`, `zh-CN`, `ja`, `de`, `es`, `pt-BR` or `en`), ignoring `ARKE_LANG` and the
+/// UI language Windows itself is set to (`zh-TW`, `zh-CN`, `ja`, `de`, `es`, `pt-BR`, `fr` or `en`), ignoring `ARKE_LANG` and the
 /// Language setting.
 pub(crate) fn system_locale() -> &'static str {
     locale_for(&user_locale_name())
@@ -551,6 +552,8 @@ fn locale_for(system: &str) -> &'static str {
     } else if is_language(&lower, "pt") {
         // Portugal's Portuguese reads Brazilian text far better than English.
         "pt-BR"
+    } else if is_language(&lower, "fr") {
+        "fr"
     } else {
         "en"
     }
@@ -774,7 +777,7 @@ mod locale_tests {
         ] {
             assert_eq!(text_locale(ui, system), None, "{ui} on {system}");
         }
-        for ui in ["en", "de", "es", "pt-BR", ""] {
+        for ui in ["en", "de", "es", "pt-BR", "fr", ""] {
             for system in ["en-US", "zh-TW", "zh-CN", "ja-JP", "ko-KR"] {
                 assert_eq!(text_locale(ui, system), None, "{ui} on {system}");
             }
@@ -812,11 +815,14 @@ mod locale_tests {
             ("es-MX", "es"),
             ("pt-BR", "pt-BR"),
             ("pt-PT", "pt-BR"),
+            ("fr-FR", "fr"),
+            ("fr-CA", "fr"),
+            ("fr-BE", "fr"),
             ("DE", "de"),
         ] {
             assert_eq!(locale_for(system), ui, "{system}");
         }
-        for en in ["en-US", "fr-FR", "", "zhx", "dex", "jav", "ko-KR"] {
+        for en in ["en-US", "it-IT", "", "zhx", "dex", "frx", "jav", "ko-KR"] {
             assert_eq!(locale_for(en), "en", "{en}");
         }
     }
